@@ -35,8 +35,15 @@ fn harness() -> Harness<'static, Window> {
 }
 
 fn harness_sized(size: egui::Vec2) -> Harness<'static, Window> {
+    let mut ui = ViewerUi::new(Viewer::default());
+    // New… opens with the last set ticked (bbq 2026-12-08, Q7); a first run has none, so these
+    // tests start from a remembered set, as the app does after one page.
+    ui.set_new_profiles(&[
+        quadrule_model::sample::MANTA_ID.to_string(),
+        quadrule_model::sample::NOMAD_ID.to_string(),
+    ]);
     let state = Window {
-        ui: ViewerUi::new(Viewer::default()),
+        ui,
         requests: Vec::new(),
     };
     let mut h = Harness::builder()
@@ -1087,6 +1094,37 @@ fn the_canvas_draws_with_a_tool_by_drag_and_by_click() {
     println!(
         "CHECK crate=ui name=window_canvas_draws result={} drawing_while_down={drawing} doc_untouched_midway={untouched} lands_one_object={landed} one_undo_step={one_step} tool_back_to_select={back} six_units_wide={sized} click_makes_default_line={clicked}",
         pass(ok)
+    );
+    assert!(ok);
+}
+
+#[test]
+fn create_stays_off_until_a_profile_is_ticked() {
+    // bbq 2026-12-08, Q9: a first run ticks nothing, and Create waits for one profile.
+    let mut h = harness();
+    h.state_mut().ui.set_new_profiles(&[]);
+    h.get_by_label("+ Blank page").click();
+    h.run();
+    let empty = h.state().ui.new_dialog_open();
+    h.get_by_label("Create").click();
+    h.run();
+    let still = h.state().ui.new_dialog_open() && h.state().ui.viewer.open.is_none();
+    h.get_by_label("Supernote Manta (A5 X2)").click();
+    h.run();
+    h.get_by_label("Create").click();
+    h.run();
+    let made = h
+        .state()
+        .ui
+        .viewer
+        .open
+        .as_ref()
+        .is_some_and(|o| o.doc.profile_ids() == [quadrule_model::sample::MANTA_ID]);
+    let remembered = h.state().ui.new_profiles() == [quadrule_model::sample::MANTA_ID];
+    let ok = empty && still && made && remembered;
+    println!(
+        "\nCHECK crate=ui name=window_new_create_needs_a_profile result={} dialog_opens_empty={empty} create_refused_with_none={still} ticking_one_makes_it_alone={made} remembered={remembered}",
+        if ok { "pass" } else { "fail" }
     );
     assert!(ok);
 }

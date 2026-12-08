@@ -44,12 +44,28 @@ fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-6
 }
 
+/// What New… attached before the tick list (bbq 2026-12-08): `device` first, then the other
+/// Supernote, or a paper size alone.
+fn legacy_set(device: &str) -> Vec<String> {
+    use quadrule_model::sample::{MANTA_ID, NOMAD_ID};
+    if device == MANTA_ID || device == NOMAD_ID {
+        let other = if device == MANTA_ID {
+            NOMAD_ID
+        } else {
+            MANTA_ID
+        };
+        vec![device.to_string(), other.to_string()]
+    } else {
+        vec![device.to_string()]
+    }
+}
+
 /// A new page on `device`, with the pixel snap switched off (exact millimetres) unless asked.
 fn page(device: &str) -> Viewer {
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: "Align".into(),
-        device_id: device.into(),
+        profile_ids: legacy_set(device),
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })

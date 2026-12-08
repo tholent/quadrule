@@ -1,6 +1,6 @@
 # STATUS — quadrule
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-12-08_
 
 The project's live state. Update it when work lands. Every claim cites at least one file that exists.
 
@@ -313,6 +313,11 @@ The project's live state. Update it when work lands. Every claim cites at least 
   flag removed: format 0.22.0, every golden line made again once; it ships as `v0.17.1` (notes
   `docs/arcs/v1/release-notes/v0.17.1.md`). Next, paused by chris 2026-11-26 ("I have a few plans before the v1.0.0 release"): a review of his
   plans, then rung 18, the release (`docs/arcs/v1/rung-18-PROMPT-2026-11-26.md`).
+- New… attaches exactly the profiles ticked (bbq `docs/bbq/2026-12-08-new-file-profiles.md`; built 2026-12-08, waits
+  on chris's look, ADR-007): a tick list of devices and paper sizes, built-in and the user's own, at least one, the
+  first ticked the primary (Make primary moves it); the page and its `.quad` hold only those; margins take the
+  strictest of them; the set is remembered, and a first run ticks nothing (`crates/layout/src/newpage.rs`,
+  `crates/ui/src/view.rs`, `crates/ui/tests/new_profiles.rs`). No file format change; goldens unchanged.
 - Landscape answered on the Nomad (chris, 2026-11-12): the device wants rotated pixels. A landscape template must be a
   design turned a quarter turn and saved as a portrait PNG; a wide PNG is shrunk, and landscape mode zooms the page by
   4/3 (`docs/device-measurements/supernote.a6x2/landscape-test.md`). Rung 8's orientation work builds on this (`docs/arcs/v1/README.md`, chris's queue). L04 moved to v1.1

@@ -218,10 +218,8 @@ impl ViewerUi {
         }
     }
 
-    /// Blank page: rung 5's New dialog, with the Device filter's device chosen.
+    /// Blank page: rung 5's New dialog, with the profiles ticked last time (bbq 2026-12-08, Q7).
     pub fn open_blank_page(&mut self) {
-        let device = self.welcome_device();
-        self.set_new_device(&device);
         self.open_new_dialog();
     }
 

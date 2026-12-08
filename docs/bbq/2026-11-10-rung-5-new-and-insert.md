@@ -147,3 +147,11 @@ it across a VNC connection. other than the linting issue, I approve this rung". 
 overlay and the snap now all use the three docked toolbars and leave the floating one out (this replaces "the linter
 still checks it" in rung 4's "After 4b"); ADR-012 is amended. The drawing-speed line stays a reading, not a stop line
 (Q12); chris's "not super smooth" came over VNC.
+
+## Amendment (2026-12-08, by chris, in the bbq `docs/bbq/2026-12-08-new-file-profiles.md`)
+
+Q8's dialog changes; the rule above is left as ruled. chris, word for word: "a single profile is needed, but only
+one. I want to be able to select any combination of the available profiles and only have those represented in the
+quad file". New… now takes a tick list of profiles (built-ins and the user's own, at least one, the first ticked the
+primary) in place of "pick the device (Manta or Nomad)", and a new page targets exactly the ticked set, not every
+built-in device. This is a note here, not an ADR (chris, 2026-12-08: "add the note to Q8s record").

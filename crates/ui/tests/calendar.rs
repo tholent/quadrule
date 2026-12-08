@@ -40,7 +40,7 @@ fn page() -> Viewer {
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: "Calendar".into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })

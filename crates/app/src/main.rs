@@ -105,6 +105,8 @@ const KEY_SNAP_EQUAL: &str = "snap_equal_spacing";
 const KEY_RHYTHM_OVERLAY: &str = "show_rhythm_overlay";
 /// The device the New dialog starts on: the last one picked (rung 5).
 const KEY_NEW_DEVICE: &str = "new_device";
+/// The profiles New… starts with ticked, primary first (bbq 2026-12-08, Q7).
+const KEY_NEW_PROFILES: &str = "new_profiles";
 /// What Align to was last set to, for one object picked and for several (rung 7b, Q5).
 const KEY_ALIGN_SINGLE: &str = "align_to_single";
 const KEY_ALIGN_MULTI: &str = "align_to_multi";
@@ -199,6 +201,11 @@ impl App {
             ui.viewer.align_multi = kept(KEY_ALIGN_MULTI).unwrap_or(ui.viewer.align_multi);
             if let Some(id) = eframe::get_value::<String>(storage, KEY_NEW_DEVICE) {
                 ui.set_new_device(&id);
+                // An older run kept one device: it becomes a set of that one.
+                ui.set_new_profiles(&[id]);
+            }
+            if let Some(ids) = eframe::get_value::<Vec<String>>(storage, KEY_NEW_PROFILES) {
+                ui.set_new_profiles(&ids);
             }
         }
         cc.egui_ctx.set_theme(ui.theme);
@@ -531,6 +538,7 @@ impl eframe::App for App {
         eframe::set_value(storage, KEY_ALIGN_SINGLE, &v.align_single.key().to_string());
         eframe::set_value(storage, KEY_ALIGN_MULTI, &v.align_multi.key().to_string());
         eframe::set_value(storage, KEY_NEW_DEVICE, &self.ui.new_device().to_string());
+        eframe::set_value(storage, KEY_NEW_PROFILES, &self.ui.new_profiles());
     }
 }
 

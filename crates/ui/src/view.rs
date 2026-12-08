@@ -317,6 +317,9 @@ pub struct ViewerUi {
     new_dialog: Option<NewPage>,
     /// The device the New dialog starts on: the last one picked (the app keeps it between runs).
     new_device: String,
+    /// The profiles the New dialog starts with ticked, primary first (the app's remembered set;
+    /// empty on a first run, bbq 2026-12-08 Q7, Q9).
+    new_profiles: Vec<String>,
     /// Recovery files found on start, offered one at a time.
     offers: Vec<Recovered>,
     autosave: Autosave,
@@ -399,6 +402,7 @@ impl ViewerUi {
             pending: None,
             new_dialog: None,
             new_device: quadrule_model::sample::MANTA_ID.to_string(),
+            new_profiles: Vec::new(),
             offers: Vec::new(),
             autosave: Autosave::default(),
             discard_when_replaced: None,
@@ -1109,14 +1113,49 @@ impl ViewerUi {
         }
     }
 
-    /// Shows the New dialog, on the device picked last time and the handwriting rhythm.
+    /// Shows the New dialog, with the profiles ticked last time (none on a first run) and the
+    /// handwriting rhythm. A remembered profile this computer no longer has is dropped.
     pub fn open_new_dialog(&mut self) {
         self.new_dialog = Some(NewPage {
             title: self.t("new-default-title"),
-            device_id: self.new_device.clone(),
+            profile_ids: self.known_new_profiles(),
             rhythm: RhythmPreset::Handwriting,
             orientation: quadrule_model::Orientation::Portrait,
         });
+    }
+
+    /// The remembered New set, less any profile the registry no longer has.
+    fn known_new_profiles(&self) -> Vec<String> {
+        let known: Vec<String> = quadrule_profiles::active::device_ids()
+            .into_iter()
+            .chain(quadrule_profiles::active::paper_ids())
+            .collect();
+        self.new_profiles
+            .iter()
+            .filter(|id| known.contains(id))
+            .cloned()
+            .collect()
+    }
+
+    /// The profiles the New dialog starts with ticked, primary first.
+    pub fn new_profiles(&self) -> Vec<String> {
+        self.known_new_profiles()
+    }
+
+    /// Sets the profiles the New dialog starts with ticked (the app's remembered choice); ones this
+    /// build does not know are dropped, and repeats are kept once.
+    pub fn set_new_profiles(&mut self, ids: &[String]) {
+        let known: Vec<String> = quadrule_profiles::active::device_ids()
+            .into_iter()
+            .chain(quadrule_profiles::active::paper_ids())
+            .collect();
+        let mut kept: Vec<String> = Vec::new();
+        for id in ids {
+            if known.contains(id) && !kept.contains(id) {
+                kept.push(id.clone());
+            }
+        }
+        self.new_profiles = kept;
     }
 
     /// The device the New dialog starts on.
@@ -1158,9 +1197,8 @@ impl ViewerUi {
             ui.add_space(8.0);
             egui::Grid::new("new-fields").num_columns(2).show(ui, |ui| {
                 // Each control is named for screen readers by the label beside it.
-                let label = ui.label(self.t("app-device"));
-                self.device_picker(ui, "new-device", &mut spec.device_id)
-                    .labelled_by(label.id);
+                ui.label(self.t("new-profiles"));
+                self.profile_ticks(ui, &mut spec.profile_ids);
                 ui.end_row();
                 let label = ui.label(self.t("new-rhythm"));
                 egui::ComboBox::from_id_salt("new-rhythm")
@@ -1199,7 +1237,11 @@ impl ViewerUi {
             });
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.button(self.t("new-create")).clicked() {
+                let can_create = !spec.profile_ids.is_empty();
+                if ui
+                    .add_enabled(can_create, egui::Button::new(self.t("new-create")))
+                    .clicked()
+                {
                     create = true;
                 }
                 if ui.button(self.t("app-cancel")).clicked() {
@@ -1211,10 +1253,58 @@ impl ViewerUi {
             if spec.title.trim().is_empty() {
                 spec.title = self.t("new-default-title");
             }
-            self.new_device = spec.device_id.clone();
+            if let Some(primary) = spec.primary_id() {
+                self.new_device = primary.to_string();
+            }
+            self.new_profiles = spec.profile_ids.clone();
             requests.extend(self.guard(After::NewPage(spec)));
         } else if !modal.should_close() {
             self.new_dialog = Some(spec);
+        }
+    }
+
+    /// The tick list of the New dialog: the devices, then the paper sizes (each built-in, then the
+    /// user's own). Ticking adds a profile at the end of `ids`; the first is the primary, and a
+    /// ticked row after it can be made primary (bbq 2026-12-08, Q4, Q8).
+    fn profile_ticks(&self, ui: &mut egui::Ui, ids: &mut Vec<String>) {
+        let groups = [
+            (None, quadrule_profiles::active::device_ids()),
+            (
+                Some(self.t("new-group-paper")),
+                quadrule_profiles::active::paper_ids(),
+            ),
+        ];
+        let mut make_primary = None;
+        ui.vertical(|ui| {
+            for (heading, list) in groups {
+                if let Some(h) = heading {
+                    ui.label(egui::RichText::new(h).small().strong());
+                }
+                for id in list {
+                    let mut on = ids.contains(&id);
+                    let was = on;
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut on, self.full_name(&id));
+                        if on {
+                            if ids.first() == Some(&id) {
+                                ui.label(egui::RichText::new(self.t("app-device-primary")).small())
+                                    .on_hover_text(self.t("app-device-primary-tip"));
+                            } else if ui.small_button(self.t("app-device-make-primary")).clicked() {
+                                make_primary = Some(id.clone());
+                            }
+                        }
+                    });
+                    if on && !was {
+                        ids.push(id.clone());
+                    } else if !on && was {
+                        ids.retain(|x| x != &id);
+                    }
+                }
+            }
+        });
+        if let Some(id) = make_primary {
+            ids.retain(|x| x != &id);
+            ids.insert(0, id);
         }
     }
 

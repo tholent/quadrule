@@ -152,7 +152,7 @@ fn new_on_a_paper_size_makes_that_paper_alone_with_ten_millimetre_margins() {
     let mut portrait = Viewer::default();
     let spec = |o| NewPage {
         title: "Notebook".into(),
-        device_id: PAPER_A4_ID.into(),
+        profile_ids: vec![PAPER_A4_ID.into()],
         rhythm: RhythmPreset::Grid5mm,
         orientation: o,
     };

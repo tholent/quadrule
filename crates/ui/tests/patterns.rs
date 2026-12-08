@@ -42,7 +42,7 @@ fn page(rhythm: RhythmPreset) -> Viewer {
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: "Patterns".into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm,
         orientation: Orientation::Portrait,
     })

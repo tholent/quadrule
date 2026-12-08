@@ -141,7 +141,7 @@ fn the_filters_device_decides_where_a_tile_is_drawn_and_a_page_that_cannot_be_dr
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: "Manta only".into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })
@@ -201,7 +201,7 @@ fn a_tile_that_does_not_target_the_device_says_which_device_it_is_drawn_on() {
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: "Manta only".into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })

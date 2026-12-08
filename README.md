@@ -38,7 +38,7 @@ and error.
   millimetres; each page picks its export resolution (150, 200, 300 or 600 PPI, beside the ticked size in the Page
   tab) and the PNG is that size in pixels (A4 at 300 PPI is 2480 × 3508). Line widths are the Nomad's, by physical
   size. A custom paper side is at most 440 mm (10,400 px at 600 PPI), the most a page's export pixels can be drawn and
-  written in about a second. A paper size can be the primary profile or a secondary one. A landscape paper page exports a wide PNG, not
+  written in about a second. A paper size can be the primary profile or a secondary one. New… takes any combination of devices and paper sizes, yours included (tick at least one; the first ticked is the primary), and the page holds only those. A landscape paper page exports a wide PNG, not
   turned. A paper size has no safe zones or gray levels, so the lint rules that need them (L03 to L06, L13 and L14) do not run on
   it; the text-size and handwriting rules (L07, L09) do. They are marked Unverified: they are not measured on paper.
 - **Exact previews.** The editor shows the same pixels the export will write, per device, with a pixel grid and a

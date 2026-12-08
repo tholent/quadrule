@@ -24,6 +24,7 @@ app-undo = Undo
 app-redo = Redo
 app-device = Device
 new-group-paper = Paper
+new-profiles = Profiles
 app-zoom-fit = Fit
 app-zoom-actual = 1:1
 app-zoom-in = Zoom in

@@ -3544,3 +3544,20 @@ Judgement calls for chris's look:
 - chris, word for word: "we are at 77%. I have a few plans before the v1.0.0 release, so if that is all that is
   included in rung 18, we should pause and do some review". Rung 18 as planned is release work only (board row 18 and
   D12–D14), so it is paused until chris's plans are reviewed. Calibration row written (`docs/budget-calibration.md`).
+
+## 2026-12-08 — New… attaches the ticked profiles
+
+- chris asked for a bbq on "change the way profiles are attached to new files": 12 questions, record
+  `docs/bbq/2026-12-08-new-file-profiles.md`. chris, word for word: "a single profile is needed, but only one. I want
+  to be able to select any combination of the available profiles and only have those represented in the quad file".
+  Nothing ticked on a first run; the first ticked is the primary; any mix of devices and paper; Page tab unchanged.
+- chris, word for word: "yes, add the note to Q8s record and begin work on this item." The note is an amendment at the
+  end of `docs/bbq/2026-11-10-rung-5-new-and-insert.md`.
+- Built on `main`: `NewPage.profile_ids` replaces `device_id`; `new_document` attaches exactly those profiles; the New
+  dialog is a tick list; the remembered set is the `new_profiles` setting (an older `new_device` becomes a set of one).
+  One thing chris did not rule: Blank page on the welcome screen no longer seeds New… from the Device filter, because
+  the remembered set decides (veto: seed from the filter). Tests that made a Manta page now list Manta and Nomad
+  themselves; `crates/ui/tests/new_profiles.rs` and `create_stays_off_until_a_profile_is_ticked` are new.
+- `cargo test --workspace --no-fail-fast` → exit 0, 178 `test result: ok` lines, none failed; `cargo clippy --workspace
+  --all-targets -- -D warnings` and `cargo fmt --all -- --check` clean. Not run: the Pi, the app on a screen (no look
+  yet), `make check-all`.

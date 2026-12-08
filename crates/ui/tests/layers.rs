@@ -66,7 +66,7 @@ fn blank() -> Harness<'static, Window> {
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: "Test page".into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: Orientation::Portrait,
     })

@@ -31,10 +31,26 @@ fn pass(ok: bool) -> &'static str {
     if ok { "pass" } else { "fail" }
 }
 
+/// What New… attached before the tick list (bbq 2026-12-08): `device` first, then the other
+/// Supernote, or a paper size alone.
+fn legacy_set(device: &str) -> Vec<String> {
+    use quadrule_model::sample::{MANTA_ID, NOMAD_ID};
+    if device == MANTA_ID || device == NOMAD_ID {
+        let other = if device == MANTA_ID {
+            NOMAD_ID
+        } else {
+            MANTA_ID
+        };
+        vec![device.to_string(), other.to_string()]
+    } else {
+        vec![device.to_string()]
+    }
+}
+
 fn spec(device: &str, rhythm: RhythmPreset) -> NewPage {
     NewPage {
         title: "Test page".into(),
-        device_id: device.into(),
+        profile_ids: legacy_set(device),
         rhythm,
         orientation: quadrule_model::Orientation::Portrait,
     }

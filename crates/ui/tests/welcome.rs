@@ -117,7 +117,7 @@ fn save_page(path: &Path, title: &str) {
     let mut v = Viewer::default();
     v.open_new(&NewPage {
         title: title.into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })
@@ -197,16 +197,18 @@ fn the_welcome_screen_has_its_frame_and_every_tab_says_what_is_in_it() {
 }
 
 #[test]
-fn blank_page_opens_the_new_dialog_on_the_filters_device() {
+fn blank_page_opens_the_new_dialog_on_the_remembered_set() {
     let dir = tmp("welcome-blank");
     let mut h = window(&dir);
-    // The filter starts on the device New last used.
+    // The filter starts on the device New last used. The dialog opens with the set ticked last time, not the
+    // filter's device (bbq 2026-12-08, Q7).
     let starts = h.state().ui.welcome_device() == MANTA_ID;
-    h.state_mut().ui.set_welcome_device(NOMAD_ID);
+    h.state_mut().ui.set_new_profiles(&[NOMAD_ID.to_string()]);
+    h.state_mut().ui.set_welcome_device(MANTA_ID);
     h.run();
     h.get_by_label("+ Blank page").click();
     h.run();
-    let dialog = h.state().ui.new_dialog_open() && h.state().ui.new_device() == NOMAD_ID;
+    let dialog = h.state().ui.new_dialog_open() && h.state().ui.new_profiles() == [NOMAD_ID];
     h.get_by_label("Create").click();
     h.run();
     let o = h.state().ui.viewer.open.as_ref();
@@ -216,7 +218,7 @@ fn blank_page_opens_the_new_dialog_on_the_filters_device() {
         && !h.state().ui.welcome_showing();
     let ok = starts && dialog && made;
     println!(
-        "CHECK crate=ui name=welcome_blank_page result={} filter_starts_on_last_device={starts} dialog_on_filter_device={dialog} page_made_on_it={made}",
+        "CHECK crate=ui name=welcome_blank_page result={} filter_starts_on_last_device={starts} dialog_on_remembered_set={dialog} page_made_on_it={made}",
         pass(ok)
     );
     assert!(ok);
@@ -548,7 +550,7 @@ fn a_template_is_removed_after_a_confirm_that_says_so_and_search_looks_through_e
     for title in ["Pocket dots", "Weekly planner"] {
         v.open_new(&NewPage {
             title: title.into(),
-            device_id: MANTA_ID.into(),
+            profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
             rhythm: RhythmPreset::Handwriting,
             orientation: quadrule_model::Orientation::Portrait,
         })

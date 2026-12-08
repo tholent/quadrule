@@ -37,7 +37,7 @@ fn tmp(name: &str) -> PathBuf {
 fn new_page(v: &mut Viewer, title: &str) {
     v.open_new(&NewPage {
         title: title.into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })

@@ -20,7 +20,7 @@
 
 use quadrule_model::blank::{RhythmPreset, blank_document};
 use quadrule_model::{Document, Margins, Orientation, RhythmType};
-use quadrule_profiles::{Profile, ProfileError, active, builtin_ids};
+use quadrule_profiles::{Profile, ProfileError, active};
 
 /// The thickness each side of the page must clear on `p`, in device pixels: the docked toolbars
 /// on the left, right and top, and the footers at the bottom (`Margins` order: top, right,
@@ -85,8 +85,9 @@ pub fn clearing_margins(profiles: &[Profile], h_unit_mm: f64, v_unit_mm: f64) ->
 pub struct NewPage {
     /// The title.
     pub title: String,
-    /// The device the page is designed on (a built-in profile id).
-    pub device_id: String,
+    /// The profiles the page targets, in order: the first is the one it is designed on (the primary).
+    /// At least one; each is a built-in or one of the user's own (ADR-016). The file holds exactly these.
+    pub profile_ids: Vec<String>,
     /// The rhythm to start from.
     pub rhythm: RhythmPreset,
     /// Which way the page is held (rung 8b): portrait, or landscape, whose margins clear the
@@ -94,21 +95,33 @@ pub struct NewPage {
     pub orientation: Orientation,
 }
 
-/// The blank template for `spec`: designed on the chosen device and also targeting every other
-/// built-in one, margins clearing the toolbars and footers of all of them, `now` as the created
-/// and modified time (RFC 3339). A page designed on a paper size targets that paper alone (the
-/// devices can be ticked in the Page tab), at 300 PPI, with margins of whole rhythm units that are
-/// at least the paper profile's own (10 mm; rung 13b bbq, Defaulted "Paper margins").
+impl NewPage {
+    /// The profile the page is designed on: the first one chosen.
+    pub fn primary_id(&self) -> Option<&str> {
+        self.profile_ids.first().map(String::as_str)
+    }
+}
+
+/// The blank template for `spec`: targeting exactly the profiles in `spec.profile_ids`, the first
+/// the primary and no others (docs/bbq/2026-12-08-new-file-profiles.md, Q4), margins clearing the
+/// toolbars and footers of all of them, `now` as the created and modified time (RFC 3339). Paper
+/// profiles keep their 300 PPI; when the primary is a paper size the margins are whole rhythm
+/// units at least the paper profile's own (10 mm; rung 13b bbq, Defaulted "Paper margins"), and
+/// any other paper size in the set counts the same (Q10). No profiles, or one this computer lacks,
+/// is an error.
 pub fn new_document(spec: &NewPage, now: &str) -> Result<Document, ProfileError> {
-    let primary = active::lookup(&spec.device_id)?;
-    let others: Vec<String> = if primary.is_paper() {
-        Vec::new()
-    } else {
-        builtin_ids()
-            .filter(|id| *id != primary.id)
-            .map(String::from)
-            .collect()
+    let mut seen = std::collections::BTreeSet::new();
+    let ids: Vec<&str> = spec
+        .profile_ids
+        .iter()
+        .map(String::as_str)
+        .filter(|id| seen.insert(*id))
+        .collect();
+    let Some(&first) = ids.first() else {
+        return Err(ProfileError::Unknown(String::new()));
     };
+    let primary = active::lookup(first)?;
+    let others: Vec<&str> = ids[1..].to_vec();
     let mut profiles = vec![primary.oriented(spec.orientation)];
     for id in &others {
         profiles.push(active::lookup(id)?.oriented(spec.orientation));
@@ -118,9 +131,10 @@ pub fn new_document(spec: &NewPage, now: &str) -> Result<Document, ProfileError>
     // across and half a side down.
     let (step_x, step_y) = spec.rhythm.steps_mm();
     let mut margins = clearing_margins(&profiles, step_x, step_y);
-    if primary.is_paper() {
-        // The paper's own margins, rounded up to whole steps, when they are more than one step.
-        let m = &primary.default_margins_mm;
+    // The paper's own margins, rounded up to whole steps, when they are more than one step; the
+    // strictest of every paper profile in the set (Q10).
+    for paper in profiles.iter().filter(|p| p.is_paper()) {
+        let m = &paper.default_margins_mm;
         let up = |own: f64, step: f64| (own / step - 1e-9).ceil().max(1.0) * step;
         margins = Margins {
             top: margins.top.max(up(m.top, step_y)),
@@ -129,7 +143,6 @@ pub fn new_document(spec: &NewPage, now: &str) -> Result<Document, ProfileError>
             left: margins.left.max(up(m.left, step_x)),
         };
     }
-    let others: Vec<&str> = others.iter().map(String::as_str).collect();
     let mut doc = blank_document(&spec.title, &primary.id, &others, unit, margins, now);
     doc.page.orientation = spec.orientation;
     if spec.rhythm.is_isometric() {

@@ -684,7 +684,7 @@ impl Viewer {
             quadrule_layout::newpage::new_document(spec, &quadrule_model::blank::now_rfc3339())
                 .map_err(|e| e.to_string())?;
         self.set_open(Source::Untitled, doc, BTreeMap::new(), None);
-        self.profile_id = spec.device_id.clone();
+        self.profile_id = spec.primary_id().unwrap_or_default().to_string();
         Ok(())
     }
 

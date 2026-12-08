@@ -39,7 +39,7 @@ fn tmp(name: &str) -> PathBuf {
 fn new_page(v: &mut Viewer, title: &str) {
     v.open_new(&NewPage {
         title: title.into(),
-        device_id: MANTA_ID.into(),
+        profile_ids: vec![MANTA_ID.into(), quadrule_model::sample::NOMAD_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })
@@ -107,7 +107,7 @@ fn the_folder_is_listed_by_name_and_only_a_template_can_be_removed() {
     v.save_as_template(false).unwrap();
     v.open_new(&NewPage {
         title: "apple".into(),
-        device_id: NOMAD_ID.into(),
+        profile_ids: vec![NOMAD_ID.into(), quadrule_model::sample::MANTA_ID.into()],
         rhythm: RhythmPreset::Handwriting,
         orientation: quadrule_model::Orientation::Portrait,
     })
